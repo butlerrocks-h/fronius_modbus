@@ -10,16 +10,19 @@ import struct
 import asyncio
 
 from pymodbus.client import AsyncModbusTcpClient
-try:
-    # For newer pymodbus versions (3.9.x+)
-    from pymodbus.pdu.pdu import unpack_bitstring
-except ImportError:
-    # For older pymodbus versions (3.8.x and below)
-    from pymodbus.utilities import unpack_bitstring
 from pymodbus.exceptions import ModbusIOException, ConnectionException
 from pymodbus import ExceptionResponse
 
 _LOGGER = logging.getLogger(__name__)
+
+
+def unpack_bitstring(data: bytes) -> list[bool]:
+    """Create a bit list from a bytestring across pymodbus versions."""
+    result = []
+    for value in data:
+        for bit in (1, 2, 4, 8, 16, 32, 64, 128):
+            result.append(bool(value & bit))
+    return result
 
 class ExtModbusClient:
 
